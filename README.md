@@ -1,4 +1,12 @@
-# sql-executor
+<p align="center"><img src="docs/assets/banner.png" alt="sql-executor: Run SQL from standard input against PostgreSQL databases" width="880"></p>
+
+<p align="center"><strong>Run SQL from standard input against PostgreSQL databases</strong></p>
+
+<p align="center"><a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/python-sql-executor" alt="License"></a> <a href="https://github.com/conao3/python-sql-executor/stargazers"><img src="https://img.shields.io/github/stars/conao3/python-sql-executor?style=flat" alt="GitHub stars"></a></p>
+
+<p align="center"><a href="#installation">Install</a> | <a href="#usage">Usage</a> | <a href="#license">License</a></p>
+
+<h1>sql-executor</h1>
 
 A simple command-line tool for executing SQL statements from stdin against PostgreSQL databases.
 
