@@ -12,10 +12,9 @@ A simple command-line tool for executing SQL statements from stdin against Postg
 
 ## Features
 
-- Execute multiple SQL statements from standard input
-- Displays execution time for each statement
-- Reports affected row counts
-- Automatically commits transactions on completion
+- Execute SQL from standard input or a UTF-8 file.
+- Report the elapsed time and driver-provided row count for each statement.
+- Commit on success by default, or roll back the open transaction with `--rollback`.
 
 ## Requirements
 
@@ -38,47 +37,60 @@ poetry install
 
 ## Usage
 
+```text
+sql-executor --url DATABASE_URL [--file PATH] [--rollback]
 ```
-sql-executor --url <database-url>
-```
-
-### Options
 
 | Option | Description |
 |--------|-------------|
-| `--url` | Database connection URL (required) |
-| `-h, --help` | Show help message |
+| `--url DATABASE_URL` | Required SQLAlchemy connection URL. Plain `postgresql://` uses the included psycopg2 driver. |
+| `--file PATH` | Read a UTF-8 script. Omit this option or pass `--file -` to read standard input. |
+| `--rollback` | Execute the script, then roll back its open transaction instead of committing it. |
+| `-h, --help` | Show help. |
 
-### Database URL Format
+Example URL: `postgresql://user@localhost:5432/mydb`. Prefer your driver's normal
+credential configuration, such as a PostgreSQL password file, to embedding a
+password in a shell command.
 
-```
-postgresql://<username>:<password>@<host>:<port>/<database>
-```
+### Examples
 
-## Examples
-
-Execute SQL from a file:
-
-```bash
-cat queries.sql | sql-executor --url postgresql://user:pass@localhost:5432/mydb
-```
-
-Execute inline SQL:
+Run a file directly or redirect it to standard input:
 
 ```bash
-echo "SELECT * FROM users; UPDATE users SET active = true;" | sql-executor --url postgresql://user:pass@localhost:5432/mydb
+sql-executor --url postgresql://user@localhost:5432/mydb --file queries.sql
+sql-executor --url postgresql://user@localhost:5432/mydb < queries.sql
 ```
 
-### Sample Output
+Execute two statements without committing the open transaction:
 
+```bash
+printf '%s\n' "SELECT 'morning; afternoon'; SELECT 2;" |
+  sql-executor --url postgresql://user@localhost:5432/mydb --rollback
 ```
-SQL: SELECT * FROM users;
-Rows affected: 10
-Time: 00:00:00.05
 
-SQL: UPDATE users SET active = true;
-Rows affected: 10
-Time: 00:00:00.02
+### Script behavior
+
+- The program prints the first line of each statement, not query result rows.
+  The driver may report `-1` when a row count is unavailable.
+- Semicolons in PostgreSQL string literals, double-quoted identifiers,
+  dollar-quoted bodies, and comments are not statement separators. Empty or
+  comment-only input exits successfully without opening a connection.
+- A database error stops the script and returns a nonzero exit status. Earlier
+  statements in the same open transaction are not committed. If available, the
+  error includes the database's SQLSTATE code.
+- `--rollback` is not a dry run: statements still execute. Explicit commits,
+  sequence advances, and other nontransactional effects are not undone.
+- This is not a `psql` interpreter. It expects standard-conforming strings
+  (use `E'...'` for backslash escapes) and does not support `psql` meta-commands,
+  `COPY FROM STDIN` data blocks, or unquoted `BEGIN ATOMIC ... END` bodies.
+
+## Development
+
+The tests use mocks and a disposable SQLite file. They do not require a
+PostgreSQL server or network access.
+
+```bash
+poetry run python -m unittest discover -s tests -v
 ```
 
 ## License
