@@ -18,6 +18,34 @@ class SplitStatementsTests(unittest.TestCase):
             [r"SELECT E'line\n; it\'s ready', e'c:\\data;';", "SELECT 2;"],
         )
 
+    def test_escaped_strings_continue_across_newlines(self):
+        for gap in ("\n", " \r\n\t", "\r", " -- it's; one\n  -- two; '\n "):
+            with self.subTest(gap=gap):
+                first = rf"SELECT E'a'{gap}'b\'; c'{gap}'d\'; e';"
+                self.assertEqual(
+                    list(split_statements(f"{first} SELECT 2;")),
+                    [first, "SELECT 2;"],
+                )
+
+    def test_strings_without_an_escaped_continuation_keep_backslashes(self):
+        for prefix in ("SELECT 'a'\n", "SELECT E'a' ", "SELECT E'a' /*\n*/ "):
+            with self.subTest(prefix=prefix):
+                first = rf"{prefix}'b\';"
+                self.assertEqual(
+                    list(split_statements(f"{first} SELECT 2;")),
+                    [first, "SELECT 2;"],
+                )
+
+    def test_rejects_nul_characters_anywhere(self):
+        for sql in (
+            "DELETE FROM items \0WHERE id = 1;",
+            "SELECT 'a\0b';",
+            "SELECT 1; -- note\0",
+        ):
+            with self.subTest(sql=sql):
+                with self.assertRaisesRegex(ScriptError, "NUL character"):
+                    list(split_statements(sql))
+
     def test_keeps_tagged_and_untagged_dollar_strings(self):
         function = (
             "CREATE FUNCTION label() RETURNS text LANGUAGE sql "

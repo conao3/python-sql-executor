@@ -11,10 +11,15 @@ _DOLLAR_QUOTE = re.compile(
 )
 _LINE_END = re.compile(r"[\r\n]")
 _BLOCK_EDGE = re.compile(r"/\*|\*/")
+# String literals separated by a newline, optionally with line comments, form one
+# literal that keeps the escape rules of its first segment.
+_CONTINUATION = re.compile(
+    r"(?:[ \t\f]++|--[^\r\n]*+)*+[\r\n](?:[ \t\r\n\f]++|--[^\r\n]*+[\r\n])*+(?=')"
+)
 
 
 class ScriptError(ValueError):
-    """The script contains an unterminated lexical construct."""
+    """The script cannot be split into complete statements."""
 
 
 def _quoted_end(script: str, start: int, *, escaped: bool = False) -> int:
@@ -46,6 +51,10 @@ def _block_end(script: str, start: int) -> int:
 
 def split_statements(script: str) -> Iterator[str]:
     """Yield nonempty statements without translating their SQL."""
+    if "\0" in script:
+        # The PostgreSQL client library ends a query at the first NUL, which would
+        # silently drop the rest of the statement.
+        raise ScriptError("The script contains a NUL character.")
     script = script.removeprefix("\ufeff")
     start = pos = 0
     has_sql = False
@@ -78,6 +87,8 @@ def split_statements(script: str) -> Iterator[str]:
                 pos = identifier.end()
                 if identifier[0] in ("E", "e") and script.startswith("'", pos):
                     pos = _quoted_end(script, pos, escaped=True)
+                    while (gap := _CONTINUATION.match(script, pos)) is not None:
+                        pos = _quoted_end(script, gap.end(), escaped=True)
             else:
                 pos += 1
 

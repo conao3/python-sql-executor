@@ -75,6 +75,8 @@ printf '%s\n' "SELECT 'morning; afternoon'; SELECT 2;" |
 - Semicolons in PostgreSQL string literals, double-quoted identifiers,
   dollar-quoted bodies, and comments are not statement separators. Empty or
   comment-only input exits successfully without opening a connection.
+- A script that contains a NUL character is rejected before connecting, because
+  the PostgreSQL client library ends a statement at the first NUL.
 - A database error stops the script and returns a nonzero exit status. Earlier
   statements in the same open transaction are not committed. If available, the
   error includes the database's SQLSTATE code.

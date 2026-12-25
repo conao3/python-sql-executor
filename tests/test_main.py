@@ -104,6 +104,21 @@ class CLITests(unittest.TestCase):
         self.assertEqual(result.exception.code, 1)
         self.assertIn("Unterminated string literal", stderr.getvalue())
 
+    def test_nul_character_never_creates_an_engine(self):
+        with invoke(
+            ["--url", "postgresql://unused"],
+            stdin="SELECT 1; DELETE FROM items \0WHERE id = 1;",
+        ) as (stdout, stderr):
+            with self.assertRaises(SystemExit) as result:
+                cli.main()
+
+        self.create_engine.assert_not_called()
+        self.assertEqual(result.exception.code, 1)
+        self.assertEqual(stdout.getvalue(), "")
+        self.assertEqual(
+            stderr.getvalue(), "sql-executor: The script contains a NUL character.\n"
+        )
+
     def test_unreadable_or_undecodable_file_never_creates_an_engine(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "input.sql"
