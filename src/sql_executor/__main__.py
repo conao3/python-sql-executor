@@ -105,6 +105,9 @@ def main() -> None:
     try:
         if args.file in (None, "-"):
             script = sys.stdin.read()
+            # A surrogateescape stdin turns undecodable bytes into lone surrogates
+            # that no driver can encode, so reject them like a bad file.
+            script.encode("utf-8")
         else:
             with Path(args.file).open(encoding="utf-8", newline="") as file:
                 script = file.read()
