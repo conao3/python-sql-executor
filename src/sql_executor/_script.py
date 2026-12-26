@@ -25,8 +25,15 @@ class ScriptError(ValueError):
 def _quoted_end(script: str, start: int, *, escaped: bool = False) -> int:
     quote = script[start]
     pos = start + 1
+    if not escaped:
+        # Only the quote matters here, so let str.find skip long literals.
+        while (end := script.find(quote, pos)) >= 0:
+            if not script.startswith(quote, end + 1):
+                return end + 1
+            pos = end + 2
+        pos = len(script)
     while pos < len(script):
-        if escaped and script[pos] == "\\":
+        if script[pos] == "\\":
             pos += 2
         elif script[pos] == quote:
             if script.startswith(quote, pos + 1):
