@@ -1,0 +1,31 @@
+{
+  "base": "7119b67a9d676536455b275474ab18509f8660c3",
+  "python": "3.12.14",
+  "dependencies": {
+    "psycopg2-binary": "2.9.13",
+    "sqlalchemy": "2.1.10",
+    "typing-extensions": "4.16.0"
+  },
+  "command": "PYTHONPATH=src /tmp/t26980/bin/python -m unittest discover -s tests -v",
+  "tests_per_run": 22,
+  "passed_runs": 10,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "observed_flakes": 0,
+  "clock": "perf_counter_ns around fresh process including startup and captured output",
+  "wall_ns": [
+    1149381321,
+    568772773,
+    493934736,
+    511523978,
+    554603545,
+    517636436,
+    615304890,
+    429362445,
+    399309510,
+    404277024
+  ],
+  "median_ns": 514580207.0,
+  "mean_ns": 564410665.8
+}

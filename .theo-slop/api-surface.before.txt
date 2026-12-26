@@ -1,0 +1,22 @@
+sql-executor 0.1.0 at 7119b67a9d676536455b275474ab18509f8660c3
+Python >=3.11,<4.0
+Package sql_executor exports no names from __init__.py.
+
+Console script sql-executor = sql_executor.__main__:main
+Module invocation python -m sql_executor
+Usage: sql-executor [-h] --url URL [--file PATH] [--rollback]
+  -h, --help    Print usage and exit.
+  --url URL     Required SQLAlchemy URL. Plain postgresql uses psycopg2.
+  --file PATH   UTF-8 file. Omitted or '-' reads stdin.
+  --rollback    Roll back the open transaction on success. Default is commit.
+stdout: SQL first line, Rows affected, Time (HH:MM:SS.cc) per success.
+stderr: sql-executor error, optional SQLSTATE on database failure.
+Exit: 0 success/help/empty input, 1 handled runtime error, 2 argument error.
+
+Definitions in sql_executor.__main__ (no documented library API)
+  timewatch()  [context manager]
+  parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace
+  main() -> None
+Internal definitions in sql_executor._script imported by __main__
+  class ScriptError(ValueError)
+  split_statements(script: str) -> Iterator[str]

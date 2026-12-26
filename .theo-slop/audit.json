@@ -1,0 +1,31 @@
+{
+  "base": "7119b67a9d676536455b275474ab18509f8660c3",
+  "stage": 1,
+  "reviewed_in_full": [
+    "src/sql_executor/__init__.py",
+    "src/sql_executor/__main__.py",
+    "src/sql_executor/_script.py",
+    "tests/test_main.py",
+    "tests/test_script.py"
+  ],
+  "counts": {
+    "unfalsifiable_tests": 0,
+    "redundant_wrappers": 0,
+    "restating_comments": 0,
+    "dead_legacy_paths": 0,
+    "duplicated_logic": 0,
+    "fixed_sleeps": 0,
+    "bugs": 1
+  },
+  "findings": [
+    {
+      "id": "B1",
+      "category": "bugs",
+      "location": "src/sql_executor/__main__.py:105-120",
+      "condition": "UTF-8 stdin with surrogateescape and byte 0xff in a string literal",
+      "observed": "SQLite execution at line 83 raises an uncaught UnicodeEncodeError after SQL output.",
+      "expected": "Reject undecodable input before creating an engine, as for --file.",
+      "status": "reproduced, pending independent review"
+    }
+  ]
+}
