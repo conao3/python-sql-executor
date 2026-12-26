@@ -1,0 +1,36 @@
+{
+  "stage": 2,
+  "reviewed_commit": "0f277711d38c2038dda36df4b7d2804756211421",
+  "counts": {"survived": 2, "disproved": 1, "vetoed": 0},
+  "workflow_actions_lock_needed": false,
+  "findings": [
+    {
+      "id": "B1",
+      "source": "audit.json",
+      "status": "survived",
+      "location": "src/sql_executor/__main__.py:105-120",
+      "evidence": "Both UTF-8 surrogateescape stdin forms reached SQLite, printed SQL and raised UnicodeEncodeError. Strict stdin and file input failed cleanly before engine creation."
+    },
+    {
+      "id": "P1",
+      "source": "10wh.md",
+      "status": "survived",
+      "location": "src/sql_executor/_script.py:25-40",
+      "scope": "Splitter only, 1 MiB ordinary literal with sparse doubled quotes",
+      "pairs": 12,
+      "median_speedup": 210.987,
+      "minimum_speedup": 176.198,
+      "short_median_speedup": 0.995,
+      "dense_median_speedup": 0.816,
+      "differential_cases": 27993,
+      "mismatches": 0
+    },
+    {
+      "id": "CI1",
+      "source": "ci-wins.md",
+      "status": "disproved",
+      "location": ".github/workflows/ci.yml",
+      "evidence": "Local warm installs do not establish a net hosted job speedup. One of three install ratios was below 1.5x and no remote cache costs were measured."
+    }
+  ]
+}
